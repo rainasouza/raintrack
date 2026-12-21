@@ -4,6 +4,7 @@ import {
   KeyboardAvoidingView,
   Platform,
   Pressable,
+  ScrollView,
   StyleSheet,
   Text,
   TextInput,
@@ -69,38 +70,37 @@ export function LoginScreen() {
     setInfo(null);
   };
 
-  return (
-    <KeyboardAvoidingView
-      style={[styles.container, side && styles.containerSide]}
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-    >
-      {side && (
-        <View style={styles.panel}>
-          <BrandMark size={44} />
-          <View style={styles.panelBody}>
-            <Text style={styles.tagline}>Quanto choveu, onde e quando, em um olhar.</Text>
-            <Text style={styles.panelText}>
-              Precipitação por hora, dia, mês ou ano para qualquer município, com dados desde 1940.
-            </Text>
-          </View>
-          <View style={styles.rain} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-            {RAIN.map((h, i) => (
-              <View key={i} style={[styles.drop, { height: h }, i === RAIN.length - 2 && styles.dropPeak]} />
-            ))}
-          </View>
-        </View>
-      )}
-      <View style={[styles.box, side && styles.boxSide]}>
-        {side ? (
-          <Text style={styles.formTitle}>{isSignUp ? 'Criar conta' : 'Entrar'}</Text>
-        ) : (
-          <View style={styles.brand}>
-            <BrandMark size={52} />
-          </View>
-        )}
-        <Text style={[styles.subtitle, side && styles.subtitleSide]}>
-          {isSignUp ? 'Crie sua conta para salvar cidades favoritas.' : 'Entre para ver suas cidades favoritas.'}
+  // Mesmo desenho nos dois tamanhos: painel da marca + formulário. No celular o painel vira uma faixa no topo.
+  const panel = (
+    <View style={[styles.panel, !side && styles.panelTop]}>
+      <BrandMark size={side ? 44 : 36} />
+      <View style={styles.panelBody}>
+        <Text style={[styles.tagline, !side && styles.taglineCompact]}>Quanto choveu, onde e quando, em um olhar.</Text>
+        <Text style={[styles.panelText, !side && styles.panelTextCompact]}>
+          Precipitação por hora, dia, mês ou ano para qualquer município, com dados desde 1940.
         </Text>
+      </View>
+      <View
+        style={[styles.rain, !side && styles.rainCompact]}
+        accessibilityElementsHidden
+        importantForAccessibility="no-hide-descendants"
+      >
+        {RAIN.map((h, i) => (
+          <View
+            key={i}
+            style={[styles.drop, !side && styles.dropCompact, { height: side ? h : Math.round(h * 0.4) }, i === RAIN.length - 2 && styles.dropPeak]}
+          />
+        ))}
+      </View>
+    </View>
+  );
+
+  const form = (
+    <View style={[styles.box, side ? styles.boxSide : styles.boxCompact]}>
+      <Text style={styles.formTitle}>{isSignUp ? 'Criar conta' : 'Entrar'}</Text>
+      <Text style={[styles.subtitle, styles.subtitleSide]}>
+        {isSignUp ? 'Crie sua conta para salvar cidades favoritas.' : 'Entre para ver suas cidades favoritas.'}
+      </Text>
 
         <TextInput
           value={email}
@@ -164,7 +164,25 @@ export function LoginScreen() {
             {isSignUp ? 'Já tenho conta: entrar' : 'Não tem conta? Criar agora'}
           </Text>
         </Pressable>
-      </View>
+    </View>
+  );
+
+  return (
+    <KeyboardAvoidingView
+      style={[styles.container, side ? styles.containerSide : styles.containerCompact]}
+      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+    >
+      {side ? (
+        <>
+          {panel}
+          {form}
+        </>
+      ) : (
+        <ScrollView contentContainerStyle={styles.scrollCompact} keyboardShouldPersistTaps="handled">
+          {panel}
+          {form}
+        </ScrollView>
+      )}
     </KeyboardAvoidingView>
   );
 }
@@ -195,6 +213,14 @@ const styles = StyleSheet.create({
   formTitle: { color: colors.text, fontSize: 28, fontWeight: '700' },
   subtitle: { color: colors.textMuted, textAlign: 'center', marginBottom: 12 },
   subtitleSide: { textAlign: 'left' },
+  containerCompact: { justifyContent: 'flex-start', padding: 0 },
+  scrollCompact: { flexGrow: 1 },
+  panelTop: { flexGrow: 0, flexShrink: 0, flexBasis: 'auto', padding: 24, paddingTop: 32, gap: 20, borderBottomLeftRadius: 28, borderBottomRightRadius: 28 },
+  taglineCompact: { fontSize: 28, lineHeight: 32, letterSpacing: -0.5 },
+  panelTextCompact: { fontSize: 15, lineHeight: 22 },
+  rainCompact: { height: 56, gap: 8 },
+  dropCompact: { width: 10, borderRadius: 5 },
+  boxCompact: { padding: 24, paddingTop: 28 },
   input: {
     backgroundColor: colors.surface,
     borderColor: colors.border,
